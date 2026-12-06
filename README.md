@@ -16,3 +16,12 @@ as routing, request filtering, and global CORS configuration.
 
 - Kotlin
 - Spring Cloud Gateway
+
+## Gateway request budgets
+
+The normal authenticated API route has independently configurable Redis request budgets:
+
+- `GATEWAY_AUTH_REPLENISH_RATE` (default `15` requests/second)
+- `GATEWAY_AUTH_BURST_CAPACITY` (default `40` requests)
+
+Login, public and restricted routes retain their existing conservative budgets. All routes still enforce a finite limiter; authentication, authorization and routing are unchanged. Both new variables are optional. To restore the former normal API defaults, set the variables to `5` and `10`, respectively. Monitor upstream latency, error rates and rate-limit responses during deployment; do not generate synthetic bursts against production.

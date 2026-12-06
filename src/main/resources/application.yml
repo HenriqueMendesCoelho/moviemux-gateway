@@ -10,13 +10,6 @@ spring:
     gateway:
       server:
         webflux:
-          default-filters:
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 5
-                redis-rate-limiter.burstCapacity: 10
-                redis-rate-limiter.requestedTokens: 1
-                key-resolver: "#{@userKeyResolver}"
           globalcors:
             cors-configurations:
               '[/**]':
@@ -36,18 +29,36 @@ spring:
               predicates:
                 - Path=/api/login
               filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 10
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
                 - RewritePath=/api/login, /api/monolith/login
             - id: publicRoutesService1
               uri: ${service1.url}
               predicates:
                 - Path=/api/public/**
               filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 10
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
                 - RewritePath=/api/public/, /api/monolith/public/
             - id: restrictedRoutesService1
               uri: ${service1.url}
               predicates:
                 - Path=/api/restricted/**
               filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 5
+                    redis-rate-limiter.burstCapacity: 10
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
                 - JwtAuthenticationFilter
                 - RoleAdmAuthorizationFilter
                 - RewritePath=/api/restricted/, /api/monolith/restricted/
@@ -56,5 +67,11 @@ spring:
               predicates:
                 - Path=/api/**
               filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: ${GATEWAY_AUTH_REPLENISH_RATE:15}
+                    redis-rate-limiter.burstCapacity: ${GATEWAY_AUTH_BURST_CAPACITY:40}
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userKeyResolver}"
                 - JwtAuthenticationFilter
                 - RewritePath=/api/, /api/monolith/
