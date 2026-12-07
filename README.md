@@ -25,3 +25,7 @@ The normal authenticated API route has independently configurable Redis request 
 - `GATEWAY_AUTH_BURST_CAPACITY` (default `40` requests)
 
 Login, public and restricted routes retain their existing conservative budgets. All routes still enforce a finite limiter; authentication, authorization and routing are unchanged. Both new variables are optional. To restore the former normal API defaults, set the variables to `5` and `10`, respectively. Monitor upstream latency, error rates and rate-limit responses during deployment; do not generate synthetic bursts against production.
+
+## Upstream DNS cache
+
+The Reactor Netty HTTP client caps successful DNS cache entries at 5 seconds, sets no minimum TTL, and caches failed lookups for 3 seconds. This helps the gateway refresh an internal service address after container replacement; it does not retry writes or fix Docker network failures. No new environment variables are required. Existing pooled connections can still fail during an upstream restart.
